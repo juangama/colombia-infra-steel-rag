@@ -1,0 +1,47 @@
+version: "1.0"
+politica_auditoria:
+  solo_estado_aprobado: true
+  nivel_3_sobrescribe_nivel_1: false
+  politica_abstencion: "Si no existe respaldo verificado en el repositorio, abstenerse y declarar el faltante."
+
+niveles_verificacion:
+  1:
+    nombre: "Oficial Primario"
+    rol: "Fuente de verdad para montos, vigencias futuras, estados contractuales, cronogramas y deflactores."
+    dominios_permitidos:
+      - "dnp.gov.co"
+      - "colaboracion.dnp.gov.co"
+      - "ruapp.dnp.gov.co"
+      - "minhacienda.gov.co"
+      - "pte.minhacienda.gov.co"
+      - "datos.gov.co"
+      - "colombiacompra.gov.co"
+      - "community.secop.gov.co"
+      - "ani.gov.co"
+      - "invias.gov.co"
+      - "idu.gov.co"
+      - "aerocivil.gov.co"
+      - "ffie.com.co"
+      - "dane.gov.co"
+      - "igac.gov.co"
+      - "mintransporte.gov.co"
+  2:
+    nombre: "Tecnico / Gremial"
+    rol: "Calibracion de ratios de materiales, memorias oficiales de la CCI y benchmarks sectoriales."
+    dominios_permitidos:
+      - "infraestructura.org.co"
+      - "camacero.org"
+      - "andi.com.co"
+      - "fedesarrollo.org.co"
+      - "anif.com.co"
+      - "ofiscal.org"
+  3:
+    nombre: "Prensa Curada"
+    rol: "Declaraciones de voceros y anuncios de la convencion CCI. Nunca sobrescribe cifras de Nivel 1."
+    dominios_permitidos:
+      - "portafolio.co"
+      - "larepublica.co"
+      - "valoraanalitik.com"
+      - "bloomberglinea.com"
+      - "eltiempo.com"
+      - "elespectador.com"

@@ -1,0 +1,83 @@
+version: "1.0"
+unidad_estandar_salida: "tonelada_metrica"
+
+factores_conversion_a_toneladas:
+  kg: 0.001
+  kilogramo: 0.001
+  kilogramos: 0.001
+  kgs: 0.001
+  t: 1.0
+  ton: 1.0
+  tonelada: 1.0
+  toneladas: 1.0
+  tm: 1.0
+  lb: 0.000453592
+  libra: 0.000453592
+  libras: 0.000453592
+
+# Configuracion modular: hoy activa 'acero'; en fases futuras se pueden activar cemento, asfalto, etc.
+materiales_objetivo:
+  acero:
+    activo: true
+    descripcion: "Acero de refuerzo, estructural, mallas y cables para obra civil e infraestructura."
+    subcategorias:
+      - codigo: "ACERO_REFUERZO"
+        nombre: "Acero de refuerzo / corrugado"
+        palabras_clave:
+          - "acero de refuerzo"
+          - "acero figurado"
+          - "acero corrugado"
+          - "hierro figurado"
+          - "pdr-60"
+          - "pdr 60"
+          - "fy=420"
+          - "fy 420"
+          - "60000 psi"
+          - "ntc 2289"
+          - "barra corrugada"
+      - codigo: "ACERO_ESTRUCTURAL"
+        nombre: "Acero estructural / perfiles / puentes"
+        palabras_clave:
+          - "acero estructural"
+          - "estructura metalica"
+          - "estructura metálica"
+          - "a36"
+          - "a-36"
+          - "a572"
+          - "a-572"
+          - "perfil metalico"
+          - "viga metalica"
+          - "lamina de acero"
+          - "pilote metalico"
+          - "tablestaca"
+      - codigo: "MALLA_ELECTROSOLDADA"
+        nombre: "Malla electrosoldada"
+        palabras_clave:
+          - "malla electrosoldada"
+          - "malla soldada"
+          - "ntc 5806"
+      - codigo: "ACERO_POSTENSADO"
+        nombre: "Cables y torones de postensado / pretensado"
+        palabras_clave:
+          - "postensado"
+          - "pretensado"
+          - "toron"
+          - "torón"
+          - "cable de acero"
+          - "acero de preesfuerzo"
+    exclusiones:
+      - "puerta metalica"
+      - "mobiliario"
+      - "silla"
+      - "archivo metalico"
+      - "senalizacion menor"
+
+  cemento:
+    activo: false
+    descripcion: "Plantilla lista para extension futura del pipeline."
+    subcategorias:
+      - codigo: "CEMENTO_PORTLAND"
+        nombre: "Cemento gris / hidraulico"
+        palabras_clave:
+          - "cemento portland"
+          - "cemento gris"

@@ -1,0 +1,6 @@
+﻿doc_id,titulo,entidad_emisora,nivel_verificacion,categoria_fuente,tipo_documento,entidades_cubiertas,fecha_publicacion,fecha_ingesta,url_oficial,estado_auditoria,observaciones
+REF-N1-DNP-CONPES,Repositorio Oficial Documentos CONPES,DNP,1,Oficial_Primario,conpes,ANI|INVIAS|Aerocivil|FFIE|IDU,,,https://www.dnp.gov.co,pendiente_ingesta,"Aval fiscal, vigencias futuras y montos aprobados"
+REF-N1-DNP-RUAPP,Registro Unico de Asociaciones Publico Privadas (RUAPP),DNP,1,Oficial_Primario,registro_app,ANI|APPs_Territoriales,,,https://ruapp.dnp.gov.co,pendiente_ingesta,Proyectos APP en estructuracion y ejecucion
+REF-N1-MHCP-PTE,Presupuesto General de la Nacion y PTE,MinHacienda,1,Oficial_Primario,presupuesto_pgn,Sector_Transporte|Sector_Educacion,,,https://www.minhacienda.gov.co,pendiente_ingesta,Apropiacion y ejecucion real historica
+REF-N1-DANE-IIOC,IIOC e Indice ICCP,DANE,1,Oficial_Primario,estadistica_oficial,Sector_Infraestructura,,,https://www.dane.gov.co,pendiente_ingesta,Deflactacion a pesos constantes 2026
+REF-N1-CCE-SECOP2,Contratos y Procesos SECOP II,Colombia Compra Eficiente,1,Oficial_Primario,secop_contrato,INVIAS|IDU|ANI|FFIE|Aerocivil,,,https://www.datos.gov.co,pendiente_ingesta,Metadatos de contratos y anexos de cantidades de obra

@@ -1,0 +1,38 @@
+version: "1.0"
+# Verificar que los dataset_id de Socrata en datos.gov.co esten vigentes al ejecutar el Dia 1.
+# Portal de verificacion: https://www.datos.gov.co (buscar "SECOP II - Contratos Electronicos" y "SECOP II - Procesos de Contratacion")
+socrata:
+  base_url: "https://www.datos.gov.co/resource"
+  datasets:
+    secop2_contratos: "jbjy-vk9h"
+    secop2_procesos: "p6dx-8zbt"
+  timeout_segundos: 30
+  limite_por_entidad: 100
+
+filtros_mvp:
+  fecha_firma_desde: "2024-01-01"
+  valor_minimo_cop: 1000000000  # 1.000 millones COP para priorizar obra civil relevante en el MVP
+  palabras_clave_objeto:
+    - "obra"
+    - "construccion"
+    - "construcción"
+    - "mejoramiento"
+    - "rehabilitacion"
+    - "rehabilitación"
+    - "mantenimiento vial"
+    - "puente"
+    - "aeropuerto"
+    - "colegio"
+    - "infraestructura"
+
+entidades_prioritarias:
+  - codigo: "INVIAS"
+    nombre_busqueda: "INVIAS"
+  - codigo: "IDU"
+    nombre_busqueda: "INSTITUTO DE DESARROLLO URBANO"
+  - codigo: "ANI"
+    nombre_busqueda: "AGENCIA NACIONAL DE INFRAESTRUCTURA"
+  - codigo: "AEROCIVIL"
+    nombre_busqueda: "AEROCIVIL"
+  - codigo: "FFIE"
+    nombre_busqueda: "FONDO DE FINANCIAMIENTO DE LA INFRAESTRUCTURA EDUCATIVA"
