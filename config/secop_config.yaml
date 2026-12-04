@@ -6,8 +6,18 @@ socrata:
   datasets:
     secop2_contratos: "jbjy-vk9h"
     secop2_procesos: "p6dx-8zbt"
-  timeout_segundos: 30
-  limite_por_entidad: 100
+  # Indices de archivos de cada proceso (nombre, tamano, URL de descarga). Uno por anio de CARGA
+  # del archivo: un proceso de 2025 puede tener archivos en 2025 y 2026.
+  datasets_archivos:
+    secop2_archivos_2023: "3skv-9na7"
+    secop2_archivos_2024: "nbae-kzan"
+    secop2_archivos_2025: "h4m3-b4e2"
+    secop2_archivos_2026: "dmgg-8hin"
+  timeout_segundos: 120
+  tamano_pagina: 1000
+  # Tope de seguridad por entidad; si se alcanza se emite una advertencia (antes: corte silencioso en 100).
+  max_registros_por_entidad: 20000
+  reintentos: 5
 
 filtros_mvp:
   fecha_firma_desde: "2024-01-01"
@@ -25,14 +35,19 @@ filtros_mvp:
     - "colegio"
     - "infraestructura"
 
+# Filtro por NIT tal como aparece en SECOP II (verificado 2026-12-04 contra jbjy-vk9h).
+# Ojo: algunos NIT incluyen el digito de verificacion (ANI) y otros no.
 entidades_prioritarias:
   - codigo: "INVIAS"
     nombre_busqueda: "INVIAS"
+    nit: "800215807"
   - codigo: "IDU"
     nombre_busqueda: "INSTITUTO DE DESARROLLO URBANO"
+    nit: "899999081"
   - codigo: "ANI"
     nombre_busqueda: "AGENCIA NACIONAL DE INFRAESTRUCTURA"
+    nit: "8301259969"
   - codigo: "AEROCIVIL"
     nombre_busqueda: "AEROCIVIL"
-  - codigo: "FFIE"
-    nombre_busqueda: "FONDO DE FINANCIAMIENTO DE LA INFRAESTRUCTURA EDUCATIVA"
+    nit: "899999059"
+# FFIE no publica en SECOP II (contrata via patrimonio autonomo): requiere otra fuente.

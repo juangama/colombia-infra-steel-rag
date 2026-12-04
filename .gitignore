@@ -22,3 +22,11 @@ data/processed/*.parquet
 Thumbs.db
 .vscode/
 .idea/
+
+# Datos crudos y documentos descargados de SECOP (publicos pero pesados; se regeneran)
+data/raw/
+data/secop_samples/*
+!data/secop_samples/.gitkeep
+data/secop_inbox/*
+!data/secop_inbox/.gitkeep
+data/processed/descargas_pendientes.*

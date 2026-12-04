@@ -15,24 +15,20 @@ Uso:
 from __future__ import annotations
 
 import argparse
-import os
 from pathlib import Path
 from typing import Any
 
 import duckdb
 import pandas as pd
-from dotenv import load_dotenv
-
 from src.extraction.budget_parser import mark_cross_sheet_duplicates, parse_sheet
-from src.extraction.classifier import MaterialClassifier, PROJECT_ROOT, load_materiales_config
+from src.common.paths import PROCESSED_DIR, SAMPLES_DIR, duckdb_path
+from src.extraction.classifier import MaterialClassifier, load_materiales_config
 from src.extraction.schemas import ResultadoArchivo
 from src.extraction.table_reader import SUPPORTED_EXTENSIONS, file_sha256, read_tables
 
-load_dotenv()
-
-DEFAULT_INPUT_DIR = PROJECT_ROOT / "data" / "secop_samples"
-DEFAULT_DB_PATH = PROJECT_ROOT / os.getenv("DUCKDB_PATH", "data/processed/infraestructura_colombia.duckdb")
-DEFAULT_REPORT_CSV = PROJECT_ROOT / "data" / "processed" / "secop_items_acero_dia2.csv"
+DEFAULT_INPUT_DIR = SAMPLES_DIR
+DEFAULT_DB_PATH = duckdb_path()
+DEFAULT_REPORT_CSV = PROCESSED_DIR / "secop_items_acero.csv"
 
 
 def extract_file(
@@ -70,7 +66,8 @@ def discover_files(input_dir: Path) -> list[tuple[str, Path]]:
     found: list[tuple[str, Path]] = []
     if not input_dir.exists():
         return found
-    for contrato_dir in sorted(p for p in input_dir.iterdir() if p.is_dir()):
+    # Carpetas que empiezan por '_' (ej. _multilote) requieren asignacion manual al contrato.
+    for contrato_dir in sorted(p for p in input_dir.iterdir() if p.is_dir() and not p.name.startswith("_")):
         for f in sorted(contrato_dir.rglob("*")):
             if f.is_file() and f.suffix.lower() in SUPPORTED_EXTENSIONS and not f.name.startswith("~$"):
                 found.append((contrato_dir.name, f))
@@ -90,7 +87,7 @@ def items_dataframe(resultados: list[ResultadoArchivo]) -> pd.DataFrame:
 def save_to_duckdb(resultados: list[ResultadoArchivo], db_path: Path) -> None:
     from src.db.init_duckdb import init_database
 
-    init_database(db_path)  # garantiza esquema y migraciones del Dia 2
+    init_database(db_path, verbose=False)  # garantiza esquema y migraciones del Dia 2
     df = items_dataframe(resultados)
     with duckdb.connect(str(db_path)) as con:
         contratos = {r[0] for r in con.execute("SELECT id_contrato FROM secop_contratos_raw").fetchall()}

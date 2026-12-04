@@ -1,5 +1,11 @@
 # Revision de arquitectura: colombia-infra-steel-rag
 
+> **Estado al Dia 3 (2026-12-04):**
+> - 3.1: la *ubicacion* de presupuestos esta resuelta con el indice oficial de archivos (283/307 procesos de obra, 98% del valor). La *descarga* automatica la bloquea SECOP desde la nube; hay descarga asistida y opciones documentadas en `docs/ADQUISICION_PRESUPUESTOS.md`.
+> - 3.3: corregido. Filtro por NIT, paginacion y `rol_en_obra`. El universo paso de 278 a 1.250 contratos (378 de obra). FFIE confirmado fuera de SECOP II.
+> - 3.5: snapshot crudo por corrida (`data/raw/secop_contratos/`) y rutas absolutas desde la raiz (los tests pasan desde cualquier carpeta).
+> - Pendientes: 3.2 (geocodificacion), 3.4 (formato largo y escenarios), 3.6 (agente con herramientas cerradas).
+
 Fecha: 2026-12-04 · Alcance: estado tras el Dia 1, el extractor del Dia 2 y el roadmap del README.
 
 ## 1. Que arquitectura tenemos hoy

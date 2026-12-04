@@ -1,13 +1,12 @@
 """Inicializa la base de datos analitica DuckDB para el MVP de Infraestructura y Acero."""
 
 from pathlib import Path
-import os
+
 import duckdb
-from dotenv import load_dotenv
 
-load_dotenv()
+from src.common.paths import duckdb_path
 
-DEFAULT_DB_PATH = Path(os.getenv("DUCKDB_PATH", "data/processed/infraestructura_colombia.duckdb"))
+DEFAULT_DB_PATH = duckdb_path()
 
 DDL_STATEMENTS = [
     """
@@ -189,6 +188,39 @@ DDL_STATEMENTS = [
         PRIMARY KEY (id_contrato, archivo_origen)
     );
     """,
+    # --- Dia 3: ingesta por NIT y adquisicion de documentos ---
+    "ALTER TABLE secop_contratos_raw ADD COLUMN IF NOT EXISTS nit_entidad VARCHAR;",
+    "ALTER TABLE secop_contratos_raw ADD COLUMN IF NOT EXISTS rol_en_obra VARCHAR;",
+    """
+    CREATE TABLE IF NOT EXISTS secop_documentos_indice (
+        id_documento VARCHAR PRIMARY KEY,
+        proceso VARCHAR NOT NULL,
+        id_contrato_documento VARCHAR,
+        nombre_archivo VARCHAR,
+        extension VARCHAR,
+        tamano_bytes BIGINT,
+        fecha_carga TIMESTAMP,
+        url_descarga VARCHAR,
+        dataset_origen VARCHAR,
+        categoria_documento VARCHAR,
+        puntaje_presupuesto DOUBLE,
+        lote VARCHAR,
+        fecha_indexacion_utc TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    );
+    """,
+    """
+    CREATE TABLE IF NOT EXISTS secop_descargas (
+        id_documento VARCHAR PRIMARY KEY,
+        proceso VARCHAR,
+        estado VARCHAR,
+        http_status INTEGER,
+        ruta_local VARCHAR,
+        sha256 VARCHAR,
+        bytes_descargados BIGINT,
+        detalle VARCHAR,
+        fecha_intento_utc TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    );
+    """,
     """
     CREATE OR REPLACE VIEW vw_resumen_demanda_regional AS
     SELECT
@@ -207,14 +239,15 @@ DDL_STATEMENTS = [
 ]
 
 
-def init_database(db_path: Path = DEFAULT_DB_PATH) -> Path:
+def init_database(db_path: Path = DEFAULT_DB_PATH, verbose: bool = True) -> Path:
     db_path.parent.mkdir(parents=True, exist_ok=True)
     with duckdb.connect(str(db_path)) as con:
         for stmt in DDL_STATEMENTS:
             con.execute(stmt)
         tables = con.execute("SHOW TABLES").fetchall()
-    print(f"[OK] Base DuckDB inicializada en: {db_path}")
-    print(f"[OK] Tablas y vistas creadas ({len(tables)}): {[t[0] for t in tables]}")
+    if verbose:
+        print(f"[OK] Base DuckDB inicializada en: {db_path}")
+        print(f"[OK] Tablas y vistas creadas ({len(tables)}): {[t[0] for t in tables]}")
     return db_path
 
 

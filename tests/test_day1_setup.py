@@ -5,10 +5,8 @@ import duckdb
 import yaml
 
 from src.db.init_duckdb import init_database
-from src.ingestion.secop_api_client import build_soql_query, is_infrastructure_work
-
-
-CONFIG_DIR = Path("config")
+from src.common.paths import CONFIG_DIR
+from src.ingestion.secop_api_client import build_where, classify_rol_en_obra, is_infrastructure_work
 
 
 def test_yaml_configs_load_correctly():
@@ -66,16 +64,20 @@ def test_is_infrastructure_work():
     assert is_infrastructure_work("", keywords) is False
 
 
-def test_build_soql_query():
-    params = build_soql_query(
-        nombre_entidad="INVIAS",
-        fecha_desde="2024-01-01",
-        valor_minimo=1000000000,
-        limit=50,
-    )
-    assert "$where" in params
-    assert "upper(nombre_entidad) like '%INVIAS%'" in params["$where"]
-    assert "fecha_de_firma >= '2024-01-01T00:00:00.000'" in params["$where"]
-    assert "valor_del_contrato >= 1000000000" in params["$where"]
-    assert params["$order"] == "valor_del_contrato DESC"
-    assert params["$limit"] == "50"
+def test_build_where_filters_by_nit():
+    where = build_where("800215807", "2024-01-01", 1000000000)
+    assert "nit_entidad = '800215807'" in where
+    assert "fecha_de_firma >= '2024-01-01T00:00:00.000'" in where
+    assert "valor_del_contrato >= 1000000000" in where
+
+
+def test_build_where_escapes_quotes():
+    assert "'80''0'" in build_where("80'0", "2024-01-01", 1)
+
+
+def test_classify_rol_en_obra():
+    assert classify_rol_en_obra("Obra", "CONSTRUCCION DE LA VARIANTE") == "obra"
+    assert classify_rol_en_obra("Interventoría", "INTERVENTORIA INTEGRAL") == "interventoria"
+    assert classify_rol_en_obra("Otro", "INTERVENTORÍA TÉCNICA A LA OBRA") == "interventoria"
+    assert classify_rol_en_obra("Consultoría", "ESTUDIOS Y DISEÑOS") == "consultoria"
+    assert classify_rol_en_obra("Prestación de servicios", "APOYO A LA GESTION") == "otro"

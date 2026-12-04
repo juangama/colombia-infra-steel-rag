@@ -21,8 +21,21 @@ cp .env.example .env
 # 1. Inicializar base analitica DuckDB
 python -m src.db.init_duckdb
 
-# 2. Probar extraccion inicial de contratos de obra en SECOP II
+# 2. Contratos de SECOP II (por NIT, paginado, con rol_en_obra)
 python -m src.ingestion.secop_api_client
+```
+
+## Adquisicion de presupuestos (Dia 3)
+
+El indice oficial de archivos de SECOP II (datos.gov.co) permite ubicar el presupuesto de cada proceso sin navegar el portal: hoy se identifica en 283 de 307 procesos de obra, el 98% del valor. La descarga automatica la bloquea SECOP (HTTP 403) desde servidores en la nube; ver opciones en [`docs/ADQUISICION_PRESUPUESTOS.md`](docs/ADQUISICION_PRESUPUESTOS.md).
+
+```bash
+python -m src.acquisition.run indexar       # indice de archivos + clasificacion (presupuesto, APU, actas...)
+python -m src.acquisition.run descargar     # descarga cortes; se detiene si SECOP bloquea
+python -m src.acquisition.run pendientes    # data/processed/descargas_pendientes.html para descarga manual
+python -m src.acquisition.run importar      # asigna lo guardado en data/secop_inbox/ por nombre + tamano
+python -m src.acquisition.run estado        # cobertura por entidad
+python -m src.extraction.pipeline           # toneladas de acero desde los presupuestos
 ```
 
 ## Dia 2: Extractor de presupuestos
@@ -32,7 +45,7 @@ python -m src.ingestion.secop_api_client
 2. Ejecuta:
 
 ```bash
-python -m src.extraction.pipeline            # escribe en DuckDB + data/processed/secop_items_acero_dia2.csv
+python -m src.extraction.pipeline            # escribe en DuckDB + data/processed/secop_items_acero.csv
 python -m src.extraction.pipeline --no-db    # solo reporte CSV
 ```
 

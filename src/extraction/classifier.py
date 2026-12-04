@@ -11,8 +11,9 @@ import yaml
 
 from src.extraction.text_utils import normalize_header, normalize_text
 
-PROJECT_ROOT = Path(__file__).resolve().parents[2]
-MATERIALES_CONFIG_PATH = PROJECT_ROOT / "config" / "materiales_config.yaml"
+from src.common.paths import CONFIG_DIR
+
+MATERIALES_CONFIG_PATH = CONFIG_DIR / "materiales_config.yaml"
 
 
 def load_materiales_config(path: Path = MATERIALES_CONFIG_PATH) -> dict[str, Any]:
