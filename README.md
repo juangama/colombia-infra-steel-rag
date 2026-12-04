@@ -38,6 +38,21 @@ python -m src.acquisition.run estado        # cobertura por entidad
 python -m src.extraction.pipeline           # toneladas de acero desde los presupuestos
 ```
 
+## Flujo A: RAG sobre fuentes verificadas
+
+```bash
+python -m src.rag.cli revisar                                 # gobernanza: aprobados, en revision, rechazados
+python -m src.rag.cli aprobar <doc_id> --revisor "Nombre"     # accion humana: en_revision -> aprobado
+python -m src.rag.cli indexar                                 # solo documentos aprobados
+python -m src.rag.cli preguntar "Cual es el aval fiscal de Vias para la Paz?" --nivel-max 1
+```
+
+- **Corpus** (`src/rag/corpus/`): markdown con front-matter y PDF/TXT con `.meta.yaml`. El dominio de `url_oficial` debe corresponder al nivel declarado: una nota de prensa no puede declararse nivel 1. Se rechazan doc_id duplicados y PDF sin texto (requieren OCR). El chunking respeta encabezados, paginas y tablas.
+- **Indice hibrido** (`src/rag/index/`): ChromaDB (vectores) + BM25 propio (codigos exactos como "CONPES 4120"), fusionados con RRF, con un prior leve para el nivel 1. La politica (solo aprobados, nivel maximo) se aplica en las dos ramas.
+- **Respuesta** (`src/rag/answer/`): cita cada afirmacion con `[doc_id]`. Elimina citas inventadas. Toda cifra en COP debe estar en evidencia de nivel 1 o 2; si solo esta en prensa, se rotula como anuncio. Detecta conflictos entre niveles (prevalece el nivel 1) y se abstiene declarando el faltante.
+- **Sin API key funciona offline** (`RAG_EMBEDDER=hashing`, `RAG_LLM=extractive`: respuestas extractivas, sin generacion libre). Con `GEMINI_API_KEY` se activa Gemini (`RAG_EMBEDDER=gemini`, `RAG_LLM=gemini`; reindexar al cambiar el embedder).
+- **Politica de corpus:** los resumenes los puede preparar un analista o un agente, pero entran como `en_revision`. Solo una persona los aprueba.
+
 ## Dia 2: Extractor de presupuestos
 
 1. Descarga los anexos del contrato (presupuesto oficial, formulario de cantidades) desde SECOP II y ubicalos en:

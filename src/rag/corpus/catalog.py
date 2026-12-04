@@ -18,7 +18,7 @@ TABLA_CATALOGO = "catalogo_fuentes_verificadas"
 COLUMNAS_TABLA = (
     "doc_id", "titulo", "entidad_emisora", "nivel_verificacion", "categoria_fuente", "tipo_documento",
     "entidades_cubiertas", "fecha_publicacion", "fecha_ingesta", "url_oficial", "estado_auditoria",
-    "observaciones",
+    "observaciones", "regiones",
 )
 _RENOMBRES_CSV = {"entidades_cubiertas": "entidades_mencionadas"}
 
@@ -51,7 +51,7 @@ def _a_fila_db(m: DocumentMetadata) -> tuple[object, ...]:
     return (
         m.doc_id, m.titulo, m.entidad_emisora, int(m.nivel_verificacion), m.categoria_fuente,
         m.tipo_documento, "|".join(m.entidades_mencionadas), m.fecha_publicacion, m.fecha_ingesta,
-        str(m.url_oficial), m.estado_auditoria, m.observaciones,
+        str(m.url_oficial), m.estado_auditoria, m.observaciones, "|".join(m.regiones),
     )
 
 

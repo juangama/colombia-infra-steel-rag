@@ -188,6 +188,8 @@ DDL_STATEMENTS = [
         PRIMARY KEY (id_contrato, archivo_origen)
     );
     """,
+    # --- Flujo A: regiones del documento en el catalogo ---
+    "ALTER TABLE catalogo_fuentes_verificadas ADD COLUMN IF NOT EXISTS regiones VARCHAR;",
     # --- Dia 3: ingesta por NIT y adquisicion de documentos ---
     "ALTER TABLE secop_contratos_raw ADD COLUMN IF NOT EXISTS nit_entidad VARCHAR;",
     "ALTER TABLE secop_contratos_raw ADD COLUMN IF NOT EXISTS rol_en_obra VARCHAR;",

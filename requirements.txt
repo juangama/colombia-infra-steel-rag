@@ -16,9 +16,12 @@ docling>=2.0.0
 
 # RAG & Agent Orchestration (Dias 4-5)
 chromadb>=0.5.15
+pypdf>=5.0.0
 langgraph>=0.2.35
 langchain-core>=0.3.10
 langchain-google-genai>=2.0.0
+# Opcional para RAG_EMBEDDER=gemini / RAG_LLM=gemini (el Flujo A tambien acepta langchain-google-genai)
+google-genai>=1.0.0
 
 # UI & Geovisualization (Dia 6)
 streamlit>=1.39.0

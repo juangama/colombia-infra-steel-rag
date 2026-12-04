@@ -324,3 +324,12 @@ def test_get_llm(monkeypatch):
     assert isinstance(get_llm(), ExtractiveLLM)
     with pytest.raises(ValueError):
         get_llm("desconocido")
+
+
+def test_dividir_oraciones_une_saltos_blandos_de_markdown():
+    from src.rag.answer.llm import dividir_oraciones
+
+    texto = "El programa ficticio tiene un aval fiscal\nde $4,8 billones para 2027. Otra frase.\n\n| a | b |\n| 1 | 2 |"
+    oraciones = dividir_oraciones(texto)
+    assert oraciones[0] == "El programa ficticio tiene un aval fiscal de $4,8 billones para 2027."
+    assert "| a | b |" in oraciones and "| 1 | 2 |" in oraciones

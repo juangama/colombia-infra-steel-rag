@@ -129,7 +129,13 @@ def parse_prompt(prompt: str) -> tuple[str, list[BloqueEvidencia]]:
     return pregunta, bloques
 
 
+# Salto de linea "blando" del markdown (parrafo envuelto): se une con espacio. Se conservan
+# lineas en blanco, filas de tabla, vinetas, encabezados y listas numeradas.
+_SALTO_BLANDO_RE = re.compile(r"(?<!\n)\n(?![\s|#*\-]|\d+\.\s)")
+
+
 def dividir_oraciones(texto: str) -> list[str]:
+    texto = _SALTO_BLANDO_RE.sub(" ", texto)
     return [o.strip() for o in _ORACIONES_RE.split(texto) if o and o.strip()]
 
 
