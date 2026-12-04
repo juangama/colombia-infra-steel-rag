@@ -25,6 +25,28 @@ python -m src.db.init_duckdb
 python -m src.ingestion.secop_api_client
 ```
 
+## Dia 2: Extractor de presupuestos
+
+1. Descarga los anexos del contrato (presupuesto oficial, formulario de cantidades) desde SECOP II y ubicalos en:
+   `data/secop_samples/<id_contrato>/` (ej. `data/secop_samples/CO1.PCCNTR.9496559/presupuesto.xlsx`).
+2. Ejecuta:
+
+```bash
+python -m src.extraction.pipeline            # escribe en DuckDB + data/processed/secop_items_acero_dia2.csv
+python -m src.extraction.pipeline --no-db    # solo reporte CSV
+```
+
+Que hace (`src/extraction/`):
+- Lee `.xlsx/.xlsm` (openpyxl), `.xls` (xlrd) y `.pdf` (Docling, opcional).
+- Detecta la fila de encabezado (incluso partida en dos filas) con los sinonimos de `config/materiales_config.yaml > extraccion`.
+- Clasifica cada item en subcategorias de acero con limites de palabra y sin tildes; aplica exclusiones.
+- Normaliza a toneladas solo unidades de masa. `m2`, `ml` o `un` quedan con `toneladas_normalizadas = NULL` y una alerta, sin supuestos ocultos.
+- Controles de calidad que bajan `confianza_extraccion` y quedan en `alertas`: precio implicito por kg fuera de rango (detecta 'kg' vs 'ton' mal declarados), total distinto de cantidad x unitario, numeros ambiguos ('1.500'), duplicados entre hojas (RESUMEN vs PRESUPUESTO).
+- **Omite las hojas de APU**: sus insumos son cantidades por unidad de otro item, y sumarlos dobla el tonelaje. La explosion de insumos (APU x cantidad) queda pendiente.
+- Es idempotente: reprocesar un archivo reemplaza sus items. Cada archivo queda en `extraccion_archivos_log`.
+
+Revision de arquitectura y riesgos: ver [`docs/ARQUITECTURA_REVISION.md`](docs/ARQUITECTURA_REVISION.md).
+
 ## Roadmap del MVP
 - **Dia 1:** Estructura del repositorio, configuraciones YAML, esquema DuckDB y conector API SECOP II.
 - **Dias 2-3:** Extractor de presupuestos/APUs desestructurados (Docling + openpyxl + Pydantic) y normalizacion a toneladas.

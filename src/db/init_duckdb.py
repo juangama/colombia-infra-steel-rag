@@ -164,6 +164,31 @@ DDL_STATEMENTS = [
         notas_tecnicas VARCHAR
     );
     """,
+    # --- Dia 2: columnas de trazabilidad y calidad del extractor (migracion idempotente) ---
+    "ALTER TABLE secop_items_materiales ADD COLUMN IF NOT EXISTS hash_archivo VARCHAR;",
+    "ALTER TABLE secop_items_materiales ADD COLUMN IF NOT EXISTS codigo_item VARCHAR;",
+    "ALTER TABLE secop_items_materiales ADD COLUMN IF NOT EXISTS palabra_clave_detectada VARCHAR;",
+    "ALTER TABLE secop_items_materiales ADD COLUMN IF NOT EXISTS valor_unitario_cop DOUBLE;",
+    "ALTER TABLE secop_items_materiales ADD COLUMN IF NOT EXISTS valor_total_cop DOUBLE;",
+    "ALTER TABLE secop_items_materiales ADD COLUMN IF NOT EXISTS precio_implicito_cop_por_kg DOUBLE;",
+    "ALTER TABLE secop_items_materiales ADD COLUMN IF NOT EXISTS alertas VARCHAR;",
+    """
+    CREATE TABLE IF NOT EXISTS extraccion_archivos_log (
+        hash_archivo VARCHAR,
+        id_contrato VARCHAR,
+        archivo_origen VARCHAR,
+        estado VARCHAR,
+        error VARCHAR,
+        hojas_procesadas INTEGER,
+        hojas_omitidas_apu INTEGER,
+        hojas_sin_encabezado INTEGER,
+        items_material INTEGER,
+        toneladas_totales DOUBLE,
+        contrato_en_secop_raw BOOLEAN,
+        fecha_proceso_utc TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+        PRIMARY KEY (id_contrato, archivo_origen)
+    );
+    """,
     """
     CREATE OR REPLACE VIEW vw_resumen_demanda_regional AS
     SELECT

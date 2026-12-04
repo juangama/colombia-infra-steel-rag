@@ -14,6 +14,10 @@ factores_conversion_a_toneladas:
   lb: 0.000453592
   libra: 0.000453592
   libras: 0.000453592
+  kilo: 0.001
+  kilos: 0.001
+  kgr: 0.001
+  kgf: 0.001
 
 # Configuracion modular: hoy activa 'acero'; en fases futuras se pueden activar cemento, asfalto, etc.
 materiales_objetivo:
@@ -35,6 +39,8 @@ materiales_objetivo:
           - "60000 psi"
           - "ntc 2289"
           - "barra corrugada"
+          - "grado 60"
+          - "acero de 60000"
       - codigo: "ACERO_ESTRUCTURAL"
         nombre: "Acero estructural / perfiles / puentes"
         palabras_clave:
@@ -71,6 +77,13 @@ materiales_objetivo:
       - "silla"
       - "archivo metalico"
       - "senalizacion menor"
+      - "acero inoxidable"
+      - "puesta a tierra"
+      - "andamio"
+    # Sanidad del precio unitario implicito (COP por kg, suministro + instalacion).
+    # SUPUESTO A CALIBRAR con ratios Nivel 2 (Camacero / precios INVIAS): sirve para detectar
+    # unidades mal declaradas (ej. 'kg' cuyo precio unitario es en realidad de una tonelada).
+    rango_precio_plausible_cop_por_kg: [2500, 60000]
 
   cemento:
     activo: false
@@ -81,3 +94,23 @@ materiales_objetivo:
         palabras_clave:
           - "cemento portland"
           - "cemento gris"
+
+# Reglas del extractor de presupuestos (Dia 2). Los textos se comparan normalizados
+# (minusculas, sin tildes, sin puntuacion final).
+extraccion:
+  filas_maximas_busqueda_encabezado: 40
+  # Hojas cuyo nombre contenga estos textos se tratan como Analisis de Precios Unitarios.
+  # Sus insumos son cantidades POR UNIDAD de un item padre: sumarlos directamente duplicaria
+  # o distorsionaria el tonelaje, por eso se omiten hasta implementar la explosion de insumos.
+  patrones_hoja_apu:
+    - "apu"
+    - "analisis de precios"
+    - "analisis unitario"
+    - "precios unitarios"
+  sinonimos_encabezado:
+    item: ["item", "no", "no.", "codigo", "cod", "numeral", "id"]
+    descripcion: ["descripcion", "descripcion del item", "actividad", "concepto", "nombre", "descripcion actividad", "detalle"]
+    unidad: ["unidad", "und", "un", "unid", "u/m", "um", "medida", "unidad de medida"]
+    cantidad: ["cantidad", "cant", "cant.", "cantidad total", "cantidades"]
+    valor_unitario: ["valor unitario", "vr unitario", "vr. unitario", "precio unitario", "v/r unitario", "vr unit", "v. unitario", "valor unit"]
+    valor_total: ["valor total", "vr total", "vr. total", "valor parcial", "vr parcial", "v/r total", "total", "subtotal item", "precio total"]

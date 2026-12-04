@@ -8,8 +8,10 @@ requests>=2.32.3
 pandas>=2.2.3
 duckdb>=1.1.0
 openpyxl>=3.1.5
+xlrd>=2.0.1  # anexos .xls (formato antiguo) frecuentes en SECOP
 
 # Document Parsing (PDFs con tablas SECOP / CONPES)
+# Opcional para el Dia 2: trae PyTorch (varios GB). Sin Docling el extractor procesa Excel y registra los PDF como error.
 docling>=2.0.0
 
 # RAG & Agent Orchestration (Dias 4-5)
